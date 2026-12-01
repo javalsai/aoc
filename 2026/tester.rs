@@ -386,6 +386,11 @@ fn compile(rs: &Path, so: &Path, rustc: Option<&str>) -> io::Result<()> {
             "--crate-type=cdylib",
             "--edition=2024",
             "-O",
+            "-Zunstable-options",
+            "-Zlocation-detail=none",
+            "-Zfmt-debug=none",
+            "-Clinker=clang",
+            "-Clink-arg=-fuse-ld=lld",
             "-Copt-level=3",
             "-Cstrip=symbols",
             "-Cdebuginfo=0",
@@ -394,6 +399,11 @@ fn compile(rs: &Path, so: &Path, rustc: Option<&str>) -> io::Result<()> {
             "-Ctarget-cpu=native",
             "-Ccodegen-units=1",
             "-Cdebug-assertions=off",
+            "-Clto=thin", // i think i should play with this per day
+            "-Cembed-bitcode=yes",
+            "-Crelocation-model=pic",
+            "-Clink-arg=-Wl,--gc-sections",
+            "-Clink-arg=-Wl,--icf=all",
         ])
         .arg(rs)
         .arg("-o")
