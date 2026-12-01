@@ -1,5 +1,16 @@
 use std::thread;
 
+fn parse_u16(s: &str) -> u16 {
+    let mut total = 0;
+
+    for ch in s.as_bytes() {
+        total *= 10;
+        total += (ch - b'0') as u16;
+    }
+
+    total
+}
+
 fn maxn<const N: usize>(it: impl IntoIterator<Item = (u16, u16)>) -> [u16; N] {
     let mut arr = [(0u16, u16::MIN); N];
 
@@ -36,7 +47,7 @@ extern "Rust" fn challenge_usize(buf: &[u8]) -> usize {
 
             s.spawn(move || {
                 for ln in thread_slice[..(thread_slice.len() - 1)].split('\n') {
-                    let id: u16 = ln.parse().unwrap();
+                    let id: u16 = parse_u16(ln);
                     ids[id as usize] += 1;
                 }
             });
