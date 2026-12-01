@@ -1,38 +1,22 @@
-fn maxn<'a, const N: usize>(it: impl IntoIterator<Item = &'a (u16, u16)> + Clone) -> [u16; N] {
-    let mut prev_max = u16::MAX;
-    let mut arr = [0; N];
-
-    for max in &mut arr {
-        (*max, prev_max) = it
-            .clone()
-            .into_iter()
-            .copied()
-            .filter(|&(_, count)| count < prev_max)
-            .max_by_key(|&(_, count)| count)
-            .unwrap();
-    }
-
-    arr
-}
+use std::collections::HashMap;
 
 #[unsafe(no_mangle)]
 extern "Rust" fn challenge_usize(buf: &[u8]) -> usize {
-    let mut ids = [0u16; u16::MAX as usize];
+    let mut ids = HashMap::new();
 
     let buf = unsafe { str::from_utf8_unchecked(buf.get_unchecked(..(buf.len() - 1))) };
 
     for ln in buf.split('\n') {
         let id: u16 = ln.parse().unwrap();
-        ids[id as usize] += 1;
+        *ids.entry(id).or_insert(0) += 1;
     }
 
-    let counts = ids
-        .iter()
-        .zip(0u16..)
-        .map(|(&v, k)| (k, v))
-        .collect::<Vec<_>>();
-    let [a, b, c] = maxn(&counts[..]);
+    let mut counts = ids.iter().map(|(&k, &v)| (k, v)).collect::<Vec<_>>();
+    counts.sort_unstable_by_key(|&(_, count)| count);
+    let [_x @ .., (a, _), (b, _), (c, _)] = &counts[..] else {
+        panic!("expected at least 3 diff IDs");
+    };
 
-    let (a, b, c): (usize, usize, usize) = (a.into(), b.into(), c.into());
+    let (a, b, c): (usize, usize, usize) = ((*a).into(), (*b).into(), (*c).into());
     a * b * c
 }
